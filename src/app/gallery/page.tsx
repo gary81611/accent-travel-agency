@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getImageUrl } from "@/lib/supabase/storage";
 import { getSiteImages } from "@/lib/supabase/site-images";
+import { sortGalleryPhotosNewestFirst } from "@/lib/gallery-order";
 import Image from "next/image";
 import GalleryPhoto from "@/components/public/GalleryPhoto";
 
@@ -12,6 +13,7 @@ type Photo = {
   caption: string | null;
   trip_id: string;
   display_shape: string;
+  display_order: number;
 };
 
 function shapeAspect(shape: string) {
@@ -45,7 +47,7 @@ export default async function GalleryPage() {
       .select()
       .eq("trip_id", galleryTrip.id)
       .order("display_order");
-    galleryPhotos = (data || []) as Photo[];
+    galleryPhotos = sortGalleryPhotosNewestFirst((data || []) as Photo[]);
   }
 
   return (

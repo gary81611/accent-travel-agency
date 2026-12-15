@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getImageUrl } from "@/lib/supabase/storage";
 import { getSiteImages } from "@/lib/supabase/site-images";
 import { getSiteSettings } from "@/lib/supabase/site-settings";
+import { sortGalleryPhotosNewestFirst } from "@/lib/gallery-order";
 import TripCard from "@/components/public/TripCard";
 
 export default async function HomePage() {
@@ -46,15 +47,14 @@ export default async function HomePage() {
     .eq("slug", "gallery")
     .single();
 
-  let galleryPhotos: { id: string; storage_path: string; caption: string | null }[] = [];
+  let galleryPhotos: { id: string; storage_path: string; caption: string | null; display_order: number }[] = [];
   if (galleryTrip) {
     const { data } = await supabase
       .from("photos")
-      .select("id, storage_path, caption")
+      .select("id, storage_path, caption, display_order")
       .eq("trip_id", galleryTrip.id)
-      .order("display_order")
-      .limit(6);
-    galleryPhotos = (data || []) as typeof galleryPhotos;
+      .order("display_order");
+    galleryPhotos = sortGalleryPhotosNewestFirst((data || []) as typeof galleryPhotos).slice(0, 6);
   }
 
   return (
