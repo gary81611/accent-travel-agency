@@ -17,15 +17,16 @@ type Photo = {
 };
 
 function shapeAspect(shape: string) {
-  const map: Record<string, string> = {
-    landscape: "aspect-[4/3]",
-    portrait: "aspect-[3/4]",
-    square: "aspect-square",
-    wide: "aspect-[16/9]",
-    tall: "aspect-[2/3]",
-    circle: "aspect-square",
+  // Phones use one 4/3 frame so every photo is the same size. sm+ keeps each shape.
+  const desktop: Record<string, string> = {
+    landscape: "",
+    portrait: "sm:aspect-[3/4]",
+    square: "sm:aspect-square",
+    wide: "sm:aspect-[16/9]",
+    tall: "sm:aspect-[2/3]",
+    circle: "sm:aspect-square",
   };
-  return map[shape] || "aspect-[4/3]";
+  return `aspect-[4/3] ${desktop[shape] ?? ""}`.trim();
 }
 
 export default async function GalleryPage() {
@@ -85,7 +86,7 @@ export default async function GalleryPage() {
                 return (
                   <div
                     key={photo.id}
-                    className={`break-inside-avoid overflow-hidden shadow-md bg-white ${isCircle ? "rounded-full" : "rounded-lg"}`}
+                    className={`break-inside-avoid overflow-hidden shadow-md bg-white ${isCircle ? "rounded-lg sm:rounded-full" : "rounded-lg"}`}
                   >
                     <GalleryPhoto
                       storage_path={photo.storage_path}
